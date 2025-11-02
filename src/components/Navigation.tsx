@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Menu, X, ChevronDown } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
 import { Button } from './ui/button';
 import {
   DropdownMenu,
@@ -9,88 +10,49 @@ import {
 } from './ui/dropdown-menu';
 import DibutanoLogo from 'figma:asset/81d5fde3cd6b61d47255257912c0d893cedc3c46.png';
 
-interface NavigationProps {
-  onGoToHome?: () => void;
-  onGoToPortfolio?: () => void;
-}
-
-export function Navigation({ onGoToHome, onGoToPortfolio }: NavigationProps) {
+export function Navigation() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const navigate = useNavigate();
 
-  const scrollToSection = (sectionId: string) => {
-    if (onGoToHome) {
-      onGoToHome();
-      // Small delay to ensure we're on the home page before scrolling
-      setTimeout(() => {
-        const element = document.getElementById(sectionId);
-        if (element) {
-          element.scrollIntoView({ behavior: 'smooth' });
-        }
-      }, 100);
-    } else {
-      const element = document.getElementById(sectionId);
-      if (element) {
-        element.scrollIntoView({ behavior: 'smooth' });
-      }
-    }
-    setIsMobileMenuOpen(false);
-  };
-
-  const handlePortfolioClick = () => {
-    if (onGoToPortfolio) {
-      onGoToPortfolio();
-    }
-    setIsMobileMenuOpen(false);
-  };
-
-  const handleHomeClick = () => {
-    if (onGoToHome) {
-      onGoToHome();
-    }
+  const handleNavigation = (path: string) => {
+    navigate(path);
     setIsMobileMenuOpen(false);
   };
 
   const menuItems = [
     {
       label: 'Inicio',
-      onClick: handleHomeClick,
+      to: '/',
       type: 'link',
     },
     {
       label: 'Nosotros',
       type: 'dropdown',
       items: [
-        { label: 'Historia', onClick: () => scrollToSection('historia') },
-        {
-          label: 'Visión & Misión',
-          onClick: () => scrollToSection('vision-mision'),
-        },
-        { label: 'Equipo', onClick: () => scrollToSection('equipo') },
+        { label: 'Historia', to: '/historia' },
+        { label: 'Visión & Misión', to: '/vision-mision' },
+        { label: 'Equipo', to: '/equipo' },
       ],
     },
     {
       label: 'Servicios',
       type: 'dropdown',
       items: [
-        { label: 'Productos', onClick: () => scrollToSection('productos') },
-        { label: 'Servicios', onClick: () => scrollToSection('servicios') },
-        {
-          label: 'Servicios Especializados',
-          onClick: () => scrollToSection('servicios-especializados'),
-        },
+        { label: 'Productos', to: '/productos' },
+        { label: 'Servicios', to: '/servicios' },
       ],
     },
     {
       label: 'Proyectos',
       type: 'dropdown',
       items: [
-        { label: 'Referencias', onClick: handlePortfolioClick },
-        { label: 'Hidrógeno', onClick: () => scrollToSection('hidrogeno') },
+        { label: 'Referencias', to: '/portfolio' },
+        { label: 'Hidrógeno', to: '/hidrogeno' },
       ],
     },
     {
       label: 'Contacto',
-      onClick: () => scrollToSection('contacto'),
+      to: '/contacto',
       type: 'link',
     },
   ];
@@ -100,12 +62,9 @@ export function Navigation({ onGoToHome, onGoToPortfolio }: NavigationProps) {
       <div className='max-w-7xl mx-auto px-4 sm:px-6 lg:px-8'>
         <div className='flex justify-between items-center h-16'>
           {/* Logo */}
-          <div
-            className='flex-shrink-0 cursor-pointer'
-            onClick={handleHomeClick}
-          >
+          <Link to='/' className='flex-shrink-0 cursor-pointer'>
             <img className='h-10 w-auto' src={DibutanoLogo} alt='Dibutano' />
-          </div>
+          </Link>
 
           {/* Desktop Navigation */}
           <div className='hidden md:block'>
@@ -127,7 +86,7 @@ export function Navigation({ onGoToHome, onGoToPortfolio }: NavigationProps) {
                         {item.items?.map((subItem) => (
                           <DropdownMenuItem
                             key={subItem.label}
-                            onClick={subItem.onClick}
+                            onClick={() => handleNavigation(subItem.to)}
                             className='cursor-pointer'
                           >
                             {subItem.label}
@@ -138,14 +97,14 @@ export function Navigation({ onGoToHome, onGoToPortfolio }: NavigationProps) {
                   );
                 } else {
                   return (
-                    <Button
-                      key={item.label}
-                      variant='ghost'
-                      onClick={item.onClick}
-                      className='text-gray-700 hover:text-dibutano-orange px-3 py-2 text-sm font-medium'
-                    >
-                      {item.label}
-                    </Button>
+                    <Link key={item.label} to={item.to || '/'}>
+                      <Button
+                        variant='ghost'
+                        className='text-gray-700 hover:text-dibutano-orange px-3 py-2 text-sm font-medium'
+                      >
+                        {item.label}
+                      </Button>
+                    </Link>
                   );
                 }
               })}
@@ -183,7 +142,7 @@ export function Navigation({ onGoToHome, onGoToPortfolio }: NavigationProps) {
                         <Button
                           key={subItem.label}
                           variant='ghost'
-                          onClick={subItem.onClick}
+                          onClick={() => handleNavigation(subItem.to)}
                           className='text-gray-700 hover:text-dibutano-orange block px-6 py-2 text-sm w-full text-left justify-start'
                         >
                           {subItem.label}
@@ -193,14 +152,14 @@ export function Navigation({ onGoToHome, onGoToPortfolio }: NavigationProps) {
                   );
                 } else {
                   return (
-                    <Button
-                      key={item.label}
-                      variant='ghost'
-                      onClick={item.onClick}
-                      className='text-gray-700 hover:text-dibutano-orange block px-3 py-2 text-sm w-full text-left justify-start'
-                    >
-                      {item.label}
-                    </Button>
+                    <Link key={item.label} to={item.to || '/'}>
+                      <Button
+                        variant='ghost'
+                        className='text-gray-700 hover:text-dibutano-orange block px-3 py-2 text-sm w-full text-left justify-start'
+                      >
+                        {item.label}
+                      </Button>
+                    </Link>
                   );
                 }
               })}

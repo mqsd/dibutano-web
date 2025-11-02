@@ -1,46 +1,60 @@
-import { useState } from 'react';
+import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { Navigation } from './components/Navigation';
 import { RestructuredHomePage } from './components/RestructuredHomePage';
 import { PortfolioPage } from './components/PortfolioPage';
 import { PrivacyPolicyPage } from './components/PrivacyPolicyPage';
 import { Footer } from './components/Footer';
+import { HistoriaPage } from './pages/HistoriaPage';
+import { VisionMisionPage } from './pages/VisionMisionPage';
+import { EquipoPage } from './pages/EquipoPage';
+import { ProductosPage } from './pages/ProductosPage';
+import { ServiciosPage } from './pages/ServiciosPage';
+import { HidrogenoPage } from './pages/HidrogenoPage';
+import { ContactoPage } from './pages/ContactoPage';
 
 export default function App() {
-  const [currentPage, setCurrentPage] = useState<'home' | 'portfolio' | 'privacy'>('home');
-
-  const goToPortfolio = () => setCurrentPage('portfolio');
-  const goToHome = () => setCurrentPage('home');
-  const goToPrivacy = () => setCurrentPage('privacy');
-
   return (
-    <div className="min-h-screen bg-white">
-      {currentPage === 'home' && (
-        <>
-          <Navigation 
-            onGoToHome={goToHome}
-            onGoToPortfolio={goToPortfolio}
-          />
-          <RestructuredHomePage onGoToPortfolio={goToPortfolio} />
-          <Footer onPrivacyClick={goToPrivacy} />
-        </>
-      )}
-      
-      {currentPage === 'portfolio' && (
-        <div className="min-h-screen flex flex-col">
-          <div className="flex-1">
-            <PortfolioPage onGoBack={goToHome} />
-          </div>
-          <Footer onPrivacyClick={goToPrivacy} />
-        </div>
-      )}
-      
-      {currentPage === 'privacy' && (
-        <PrivacyPolicyPage 
-          onGoBack={goToHome} 
-          onPrivacyClick={goToPrivacy}
-          onGoToPortfolio={goToPortfolio}
+    <BrowserRouter>
+      <Routes>
+        <Route
+          path='/'
+          element={
+            <>
+              <Navigation />
+              <RestructuredHomePage />
+              <Footer />
+            </>
+          }
         />
-      )}
-    </div>
+        <Route path='/historia' element={<HistoriaPage />} />
+        <Route path='/vision-mision' element={<VisionMisionPage />} />
+        <Route path='/equipo' element={<EquipoPage />} />
+        <Route path='/productos' element={<ProductosPage />} />
+        <Route path='/servicios' element={<ServiciosPage />} />
+        <Route path='/hidrogeno' element={<HidrogenoPage />} />
+        <Route path='/contacto' element={<ContactoPage />} />
+        <Route
+          path='/portfolio'
+          element={
+            <div className='min-h-screen flex flex-col'>
+              <div className='flex-1'>
+                <PortfolioPage />
+              </div>
+              <Footer />
+            </div>
+          }
+        />
+        <Route
+          path='/privacy'
+          element={
+            <PrivacyPolicyPage
+              onGoBack={() => (window.location.href = '/')}
+              onPrivacyClick={() => {}}
+              onGoToPortfolio={() => (window.location.href = '/portfolio')}
+            />
+          }
+        />
+      </Routes>
+    </BrowserRouter>
   );
 }
